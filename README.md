@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/masthead.svg" width="720" alt="Mmdj: MmdjDev - 16 y/o Developer &amp; Builder · Currently building tools for the Persian web" />
+<img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/masthead.svg" width="720" alt="Mohammad Javad: MmdjDev - 16 y/o Developer &amp; Builder" />
 
 <a href="https://github.com/mmdju">GitHub</a> · <a href="https://x.com/MmdjDev">X</a> · <a href="https://t.me/mmdju">Telegram</a> · <a href="mailto:mmdj.dev@gmail.com">Email</a>
 

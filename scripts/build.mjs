@@ -11,6 +11,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const HANDLE = "mmdju";
+const DISPLAY_NAME = "Mohammad Javad";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ASSETS = path.join(ROOT, "assets");
 const DATA_FILE = path.join(ROOT, "data.json");
@@ -303,7 +304,7 @@ async function collectLive() {
     avatar: `data:image/jpeg;base64,${avatar.toString("base64")}`,
     profile: {
       handle: user.login,
-      name: user.name || user.login,
+      name: DISPLAY_NAME,
       bio: user.bio || "",
       location: user.location || "",
       company: user.company || "",
@@ -649,6 +650,7 @@ if (!data) {
   await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
   console.log("Saved data.json");
 }
+data.profile.name = DISPLAY_NAME;
 
 const sections = renderSections(data, THEMES.adaptive);
 for (const [name, svg] of Object.entries(sections)) {
