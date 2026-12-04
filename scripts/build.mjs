@@ -21,7 +21,26 @@ const SANS =
 const MONO =
   "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace";
 
+const THEME_CSS = `
+  :root { --strong:#f0f6fc; --muted:#9198a1; --body:#d1d7e0; --border:#262c36; --ring:#3d444d; --accent:#3fb950; --heat:#3fb950; --heat-empty:#3d444d; --lang-text:#d1d7e0; }
+  @media (prefers-color-scheme: light) {
+    :root { --strong:#1f2328; --muted:#59636e; --body:#353c44; --border:#e4e8ec; --ring:#d1d9e0; --accent:#1a7f37; --heat:#1a7f37; --heat-empty:#d1d9e0; --lang-text:#353c44; }
+  }
+`;
+
 const THEMES = {
+  adaptive: {
+    muted: "var(--muted)",
+    strong: "var(--strong)",
+    body: "var(--body)",
+    border: "var(--border)",
+    ring: "var(--ring)",
+    accent: "var(--accent)",
+    heat: "var(--heat)",
+    heatEmpty: "var(--heat-empty)",
+    langText: "var(--lang-text)",
+    css: THEME_CSS,
+  },
   dark: {
     muted: "#9198a1",
     strong: "#f0f6fc",
@@ -46,7 +65,8 @@ const THEMES = {
   },
 };
 
-const LANGUAGE_COLORS = {  TypeScript: "#3178c6",
+const LANGUAGE_COLORS = {
+  TypeScript: "#3178c6",
   JavaScript: "#f1e05a",
   CSS: "#663399",
   HTML: "#e34c26",
@@ -301,8 +321,7 @@ async function collectLive() {
 }
 
 // ---------- SVG sections ----------
-function masthead(themeName, data) {
-  const t = THEMES[themeName];
+function masthead(data, t) {
   const p = data.profile;
   const bio = bioText(data);
   const bioLines = wrap(bio, 21, BIO_MAX_WIDTH).slice(0, 2);
@@ -340,7 +359,7 @@ function masthead(themeName, data) {
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="350" viewBox="0 0 880 350" role="img" aria-label="${esc(alt)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="350" viewBox="0 0 880 350" role="img" aria-label="${esc(alt)}">${t.css ? `<style>${t.css}</style>` : ""}
 ${text(0, 34, meta, { size: 13, fill: t.muted, spacing: ".04em" })}
 ${text(-3, 124, p.name, {
     size: 64,
@@ -358,8 +377,7 @@ ${statsSvg}
 </svg>`;
 }
 
-function rule(themeName, n, title) {
-  const t = THEMES[themeName];
+function rule(n, title, t) {
   const known = {
     Now: 91,
     "Selected work": 181,
@@ -367,7 +385,7 @@ function rule(themeName, n, title) {
     Tools: 109,
   };
   const lineX = known[title] ?? Math.round(34 + measure(title, 17) * 1.08 + 21);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="50" viewBox="0 0 880 50" role="img" aria-label="${esc(title)}">${text(
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="50" viewBox="0 0 880 50" role="img" aria-label="${esc(title)}">${t.css ? `<style>${t.css}</style>` : ""}${text(
     0,
     34,
     String(n).padStart(2, "0"),
@@ -380,8 +398,7 @@ function rule(themeName, n, title) {
   })}<line x1="${lineX}" y1="30" x2="880" y2="30" stroke="${t.border}"/></svg>`;
 }
 
-function work(themeName, index, repo) {
-  const t = THEMES[themeName];
+function work(index, repo, t) {
   let description = repo.description || "";
   if (description.length > 83) description = `${description.slice(0, 83)}…`;
   const langColor = repo.language
@@ -395,7 +412,7 @@ function work(themeName, index, repo) {
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="96" viewBox="0 0 880 96" role="img" aria-label="${esc(
     `${repo.name}: ${description}`,
-  )}">${text(0, 40, String(index + 1).padStart(2, "0"), {
+  )}">${t.css ? `<style>${t.css}</style>` : ""}${text(0, 40, String(index + 1).padStart(2, "0"), {
     size: 13,
     fill: t.muted,
   })}${text(34, 42, repo.name, {
@@ -415,8 +432,7 @@ function work(themeName, index, repo) {
   })}<line x1="0" y1="95" x2="880" y2="95" stroke="${t.border}"/></svg>`;
 }
 
-function year(themeName, data) {
-  const t = THEMES[themeName];
+function year(data, t) {
   const weeks = data.weeks.slice(-52);
   const busiest = Math.max(1, ...weeks.map((week) => week.total));
   const barWidth = 13.9;
@@ -440,11 +456,10 @@ function year(themeName, data) {
   const caption = `${data.profile.contributions} contributions in the last year · busiest week ${busiest}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="128" viewBox="0 0 880 128" role="img" aria-label="${esc(
     `${data.profile.contributions} contributions in the last year`,
-  )}">${bars}${text(0, 118, caption, { size: 12, fill: t.muted })}</svg>`;
+  )}">${t.css ? `<style>${t.css}</style>` : ""}${bars}${text(0, 118, caption, { size: 12, fill: t.muted })}</svg>`;
 }
 
-function tools(themeName, data) {
-  const t = THEMES[themeName];
+function tools(data, t) {
   const languages = data.languages
     .filter((lang) => lang.percentage >= 1)
     .slice(0, 5);
@@ -476,17 +491,31 @@ function tools(themeName, data) {
     .join(", ")}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="56" viewBox="0 0 880 56" role="img" aria-label="${esc(
     alt,
-  )}">${bars}${legend}</svg>`;
+  )}">${t.css ? `<style>${t.css}</style>` : ""}${bars}${legend}</svg>`;
 }
 
 // ---------- outputs ----------
 const RAW_BASE = `https://raw.githubusercontent.com/${HANDLE}/${HANDLE}/main/assets`;
+const IMAGE_WIDTH = 720;
 
-function picture(name, alt) {
-  return `<picture>
-  <source media="(prefers-color-scheme: light)" srcset="${RAW_BASE}/${name}-light.svg" />
-  <img src="${RAW_BASE}/${name}-dark.svg" width="100%" alt="${esc(alt)}" />
-</picture>`;
+function imageTag(name, alt) {
+  return `<img src="${RAW_BASE}/${name}.svg" width="${IMAGE_WIDTH}" alt="${esc(alt)}" />`;
+}
+
+function renderSections(data, palette) {
+  const sections = {
+    masthead: masthead(data, palette),
+    "rule-1": rule(1, "Now", palette),
+    "rule-2": rule(2, "Selected work", palette),
+    "rule-3": rule(3, "The year in commits", palette),
+    "rule-4": rule(4, "Tools", palette),
+    year: year(data, palette),
+    tools: tools(data, palette),
+  };
+  data.pins.slice(0, 4).forEach((repo, i) => {
+    sections[`work-${i + 1}`] = work(i, repo, palette);
+  });
+  return sections;
 }
 
 function readme(data) {
@@ -495,33 +524,31 @@ function readme(data) {
   )[0];
   const works = data.pins.slice(0, 4);
   const workBlocks = works
-    .map((repo, i) =>
-      `<a href="${repo.url}">${picture(`work-${i + 1}`, `${repo.name}: ${repo.description}`)}</a>`,
+    .map(
+      (repo, i) =>
+        `<a href="${repo.url}">${imageTag(`work-${i + 1}`, `${repo.name}: ${repo.description}`)}</a>`,
     )
-    .join("\n");
+    .join("");
 
-  return `${picture(
-    "masthead",
-    `${data.profile.name}: ${bioText(data)}`,
-  )}
+  return `${imageTag("masthead", `${data.profile.name}: ${bioText(data)}`)}
 
 ${linksRow()}
 
-${picture("rule-1", "Now")}
+${imageTag("rule-1", "Now")}
 
 Right now I'm working on **[${current.name}](${current.url})**: ${current.description}
 
-${picture("rule-2", "Selected work")}
+${imageTag("rule-2", "Selected work")}
 
 ${workBlocks}
 
-${picture("rule-3", "The year in commits")}
+${imageTag("rule-3", "The year in commits")}
 
-${picture("year", `${data.profile.contributions} contributions in the last year`)}
+${imageTag("year", `${data.profile.contributions} contributions in the last year`)}
 
-${picture("rule-4", "Tools")}
+${imageTag("rule-4", "Tools")}
 
-${picture("tools", "Languages")}
+${imageTag("tools", "Languages")}
 `;
 }
 
@@ -530,12 +557,12 @@ async function preview(data) {
     (a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt),
   )[0];
   const works = data.pins.slice(0, 4);
-  const embed = async (name) => {
-    const svg = await fs.readFile(path.join(ASSETS, name), "utf8");
-    return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-  };
+  const dark = renderSections(data, THEMES.dark);
+  const light = renderSections(data, THEMES.light);
+  const embed = (svg) =>
+    `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   const img = async (name, alt) =>
-    `<img class="only-dark" src="${await embed(`${name}-dark.svg`)}" alt="${esc(alt)}"><img class="only-light" src="${await embed(`${name}-light.svg`)}" alt="${esc(alt)}">`;
+    `<img class="only-dark" src="${embed(dark[name])}" alt="${esc(alt)}"><img class="only-light" src="${embed(light[name])}" alt="${esc(alt)}">`;
   let workBlocks = "";
   for (let i = 0; i < works.length; i += 1) {
     const repo = works[i];
@@ -548,16 +575,16 @@ async function preview(data) {
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px 12px 48px; font-family: ${SANS}; background: transparent; }
-    .toolbar { max-width: 944px; margin: 0 auto 10px; display: flex; justify-content: flex-end; }
+    .toolbar { max-width: 784px; margin: 0 auto 10px; display: flex; justify-content: flex-end; }
     .toggle { border: 1px solid var(--border); background: var(--card); color: var(--foreground);
       border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; }
-    .gh { max-width: 944px; margin: 0 auto; padding: 32px; border-radius: 14px;
+    .gh { max-width: 784px; margin: 0 auto; padding: 32px; border-radius: 14px;
       background: var(--background); color: var(--foreground); border: 1px solid var(--border);
       font-size: 16px; line-height: 1.5; }
-    .gh img { display: block; width: 100%; max-width: 880px; height: auto; }
+    .gh img { display: block; width: 100%; max-width: 720px; height: auto; }
     .gh a { color: var(--link); text-decoration: none; }
     .gh a:hover { text-decoration: underline; }
-    .gh p { margin: 16px 0; max-width: 880px; }
+    .gh p { margin: 16px 0; max-width: 720px; }
     .gh .only-light { display: none; }
     .gh sub { font-size: 12px; color: var(--muted); }
     html[data-theme="light"] { color-scheme: light; }
@@ -623,32 +650,16 @@ if (!data) {
   console.log("Saved data.json");
 }
 
-const titles = ["Now", "Selected work", "The year in commits", "Tools"];
-for (const themeName of Object.keys(THEMES)) {
-  await fs.writeFile(
-    path.join(ASSETS, `masthead-${themeName}.svg`),
-    masthead(themeName, data),
-  );
-  for (let i = 0; i < titles.length; i += 1) {
-    await fs.writeFile(
-      path.join(ASSETS, `rule-${i + 1}-${themeName}.svg`),
-      rule(themeName, i + 1, titles[i]),
-    );
+const sections = renderSections(data, THEMES.adaptive);
+for (const [name, svg] of Object.entries(sections)) {
+  await fs.writeFile(path.join(ASSETS, `${name}.svg`), svg);
+}
+
+// Remove the old paired dark/light assets, keep unrelated files.
+for (const file of await fs.readdir(ASSETS)) {
+  if (/^(masthead|rule-\d+|work-\d+|year|tools)-(dark|light)\.svg$/.test(file)) {
+    await fs.rm(path.join(ASSETS, file));
   }
-  for (let i = 0; i < data.pins.slice(0, 4).length; i += 1) {
-    await fs.writeFile(
-      path.join(ASSETS, `work-${i + 1}-${themeName}.svg`),
-      work(themeName, i, data.pins[i]),
-    );
-  }
-  await fs.writeFile(
-    path.join(ASSETS, `year-${themeName}.svg`),
-    year(themeName, data),
-  );
-  await fs.writeFile(
-    path.join(ASSETS, `tools-${themeName}.svg`),
-    tools(themeName, data),
-  );
 }
 
 await fs.writeFile(path.join(ROOT, "README.md"), readme(data));
