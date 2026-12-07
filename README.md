@@ -12,7 +12,7 @@ Right now I'm working on **[farsify](https://github.com/mmdju/farsify)**: Free, 
 
 <img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/rule-3.svg" width="720" alt="The year in commits" />
 
-<img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/year.svg" width="720" alt="964 contributions in the last year" />
+<img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/year.svg" width="720" alt="965 contributions in the last year" />
 
 <img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/rule-4.svg" width="720" alt="Tools" />
 
