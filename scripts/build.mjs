@@ -12,6 +12,8 @@ import path from "node:path";
 
 const HANDLE = "mmdju";
 const DISPLAY_NAME = "Mohammad Javad";
+// Repo shown in the "Right now I'm working on" line.
+const CURRENT_REPO = "farsify";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ASSETS = path.join(ROOT, "assets");
 const DATA_FILE = path.join(ROOT, "data.json");
@@ -519,10 +521,17 @@ function renderSections(data, palette) {
   return sections;
 }
 
+function currentPin(data) {
+  return (
+    data.pins.find((repo) => repo.name === CURRENT_REPO) ||
+    [...data.pins].sort(
+      (a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt),
+    )[0]
+  );
+}
+
 function readme(data) {
-  const current = [...data.pins].sort(
-    (a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt),
-  )[0];
+  const current = currentPin(data);
   const works = data.pins.slice(0, 4);
   const workBlocks = works
     .map(
@@ -554,9 +563,7 @@ ${imageTag("tools", "Languages")}
 }
 
 async function preview(data) {
-  const current = [...data.pins].sort(
-    (a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt),
-  )[0];
+  const current = currentPin(data);
   const works = data.pins.slice(0, 4);
   const dark = renderSections(data, THEMES.dark);
   const light = renderSections(data, THEMES.light);

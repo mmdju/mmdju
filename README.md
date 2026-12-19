@@ -4,7 +4,7 @@
 
 <img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/rule-1.svg" width="720" alt="Now" />
 
-Right now I'm working on **[divar-mcp](https://github.com/mmdju/divar-mcp)**: MCP server for Divar: search, compare and analyze classified ads. Read-only, no API key.
+Right now I'm working on **[farsify](https://github.com/mmdju/farsify)**: Free, open-source React components for Persian and RTL interfaces.
 
 <img src="https://raw.githubusercontent.com/mmdju/mmdju/main/assets/rule-2.svg" width="720" alt="Selected work" />
 
